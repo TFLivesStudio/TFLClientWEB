@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 const config: NextConfig = {
   poweredByHeader: false,
+  // Workers serves the existing optimized local WebP/PNG files directly.
+  ...(process.env.TFL_CLOUDFLARE === "1" ? { images: { unoptimized: true } } : {}),
   async headers() {
     return [
       {

@@ -1,25 +1,18 @@
+import { upstreamFetch } from "./upstream-cache";
 import { createPublicKey, verify, createHash } from "node:crypto";
-import addFormats from "ajv-formats";
-import Ajv2020 from "ajv/dist/2020";
-import catalogSchema from "./schemas/catalog.json";
-import manifestSchema from "./schemas/manifest.json";
+import catalogValidator from "./generated/catalog.cjs";
+import manifestValidator from "./generated/manifest.cjs";
 // Trust anchor shipped by TFL Client, not downloaded alongside the catalog.
 export const trustedKey = "EfZhA1AVSumBvuI40hQ2o54C5zFGK8jRV/a05PCf/kg=";
-const ajv = new Ajv2020({ strict: false });
-addFormats(ajv);
-const catalogValid = ajv.compile<Catalog>(catalogSchema);
-const manifestValid = ajv.compile<{
+type Manifest = {
   targetId: string;
   release: string;
   status: string;
-  minecraft: {
-    version: string;
-    loader: string;
-    javaMajor: number;
-    loaderVersion: string;
-  };
+  minecraft: { version: string; loader: string; javaMajor: number; loaderVersion: string };
   minimumLauncherVersion: string;
-}>(manifestSchema);
+};
+const catalogValid = (data: unknown): data is Catalog => catalogValidator(data);
+const manifestValid = (data: unknown): data is Manifest => manifestValidator(data);
 export type Catalog = {
   generation: number;
   targets: {
@@ -68,7 +61,7 @@ export function verifyCatalog(
   return data as Catalog;
 }
 async function bytes(url: string, max = 1024 * 1024) {
-  const r = await fetch(url, {
+  const r = await upstreamFetch(url, {
     next: { revalidate: 900 },
     signal: AbortSignal.timeout(8000),
   });

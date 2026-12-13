@@ -3,6 +3,7 @@ import { dictionaryForLocale } from "@/i18n/server-dictionary";
 import { SiteProviders } from "@/components/site-providers";
 import { LocaleProvider } from "@/i18n/provider";
 import { headers } from "next/headers";
+import { indexable } from "@/lib/deployment";
 import { socialImage } from "@/lib/seo";
 import { siteStructuredData } from "@/lib/structured-data";
 import { StructuredData } from "@/components/structured-data";
@@ -20,6 +21,7 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/ui";
 export async function generateMetadata(): Promise<Metadata> {
   const tr = await getTranslator();
+  const allowIndex = indexable((await headers()).get("host"));
   return {
     metadataBase: new URL("https://launcher.tflives.com"),
     applicationName: "TFL Client",
@@ -34,11 +36,11 @@ export async function generateMetadata(): Promise<Metadata> {
       "Instala Minecraft, organiza tus versiones y gestiona tus mods desde un mismo launcher.",
     ),
     robots: {
-      index: process.env.VERCEL_ENV === "production",
-      follow: process.env.VERCEL_ENV === "production",
+      index: allowIndex,
+      follow: allowIndex,
       googleBot: {
-        index: process.env.VERCEL_ENV === "production",
-        follow: process.env.VERCEL_ENV === "production",
+        index: allowIndex,
+        follow: allowIndex,
         "max-image-preview": "large",
         "max-snippet": -1,
         "max-video-preview": -1,

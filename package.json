@@ -9,7 +9,18 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "tsx --test tests/*.test.ts tests/*.test.tsx",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "predev": "node scripts/generate-selection-validators.cjs",
+    "prebuild": "node scripts/generate-selection-validators.cjs",
+    "pretypecheck": "node scripts/generate-selection-validators.cjs",
+    "pretest": "node scripts/generate-selection-validators.cjs",
+    "cf:setup": "npm install --no-save --package-lock=false --include=dev @opennextjs/cloudflare@1.21.0 wrangler@4.173.1",
+    "cf:build": "node scripts/cloudflare-build.mjs",
+    "cf:build:adapter": "opennextjs-cloudflare build",
+    "cf:prepare": "npm run cf:setup && npm run cf:build",
+    "cf:preview": "npm run cf:build && opennextjs-cloudflare preview",
+    "cf:check": "wrangler deploy --dry-run --outdir .wrangler/dry-run",
+    "cf:deploy": "opennextjs-cloudflare deploy"
   },
   "engines": {
     "node": ">=22"

@@ -1,3 +1,4 @@
+import { upstreamFetch } from "./upstream-cache";
 import { cache } from "react";
 import { z } from "zod";
 import type { Release } from "./release-model";
@@ -76,11 +77,11 @@ async function fetchReleases(fetcher: typeof fetch): Promise<ReleaseResult> {
   try {
     const releases: Release[] = [];
     for (let page = 1; page <= 200; page++) {
-      const response = await fetcher(`${root}?per_page=20&page=${page}`, {
+      const response = await upstreamFetch(`${root}?per_page=20&page=${page}`, {
         headers: { Accept: "application/vnd.github+json" },
         next: { revalidate: 900 },
         signal: AbortSignal.timeout(8000),
-      });
+      }, fetcher);
       if (response.status === 429 || response.status === 403)
         return { releases: [], status: "rate-limit" };
       if (!response.ok) throw Error("GitHub unavailable");

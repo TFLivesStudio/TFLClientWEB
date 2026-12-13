@@ -9,3 +9,10 @@ playwright-report/
 test-results/
 
 .superdesign/
+
+# Cloudflare build outputs and local secrets
+.open-next/
+.wrangler/
+.dev.vars*
+!.dev.vars.example
+src/lib/generated/*.cjs
