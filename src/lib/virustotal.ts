@@ -1,3 +1,4 @@
+import { upstreamFetch } from "./upstream-cache";
 import { z } from "zod";
 import { scanHash } from "./scan-model";
 const count = z.number().int().min(0).max(2000);
@@ -58,13 +59,14 @@ export async function getScan(
 ): Promise<ScanResult> {
   if (!key) return { status: "unconfigured" };
   try {
-    const response = await fetcher(
+    const response = await upstreamFetch(
       `https://www.virustotal.com/api/v3/files/${scanHash}`,
       {
         headers: { "x-apikey": key },
         next: { revalidate: 3600 },
         signal: AbortSignal.timeout(8000),
       },
+      fetcher,
     );
     if (!response.ok) return { status: "unavailable" };
     return { status: "ok", report: parseScan(await response.json()) };

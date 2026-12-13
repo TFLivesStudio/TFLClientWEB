@@ -11,6 +11,10 @@ utiliza dentro de Minecraft; **TFL Core** impulsa sus funciones.
 Consulta [los nombres y términos](docs/PRODUCT_NAMES.md) para mantener esta
 distinción en todo el proyecto.
 
+## Cloudflare Workers (rama de migración)
+
+Configuración de preview, comandos de compilación y pasos del dashboard en [docs/CLOUDFLARE.md](docs/CLOUDFLARE.md). No sustituye el despliegue Vercel de producción.
+
 ## Desarrollo y validación
 
 Node.js 24 y npm. No se necesita base de datos ni claves para consultar las fuentes públicas.

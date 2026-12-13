@@ -1,9 +1,12 @@
 import { localeUrl } from "@/i18n/shared";
 import type { MetadataRoute } from "next";
 import { getReleases, releasePath } from "@/lib/releases";
+import { connection } from "next/server";
 import { articles } from "@/lib/help";
 export const revalidate = 900;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Generate on request in Workers: no persistent ISR binding is required.
+  if (process.env.TFL_CLOUDFLARE === "1") await connection();
   const result = await getReleases();
   const latest = result.releases.reduce<string | undefined>((date, release) => {
     const updated = release.updatedAt || release.date;

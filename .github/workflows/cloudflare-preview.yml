@@ -1,0 +1,39 @@
+name: Cloudflare preview checks
+on:
+  push:
+    branches: [migration/cloudflare-workers]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/migration/cloudflare-workers'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run cf:setup
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run cf:build
+      - run: npm run cf:check
+      - name: Local Workers runtime smoke
+        shell: bash
+        run: |
+          npm exec -- opennextjs-cloudflare preview --port 8787 > /tmp/tfl-worker.log 2>&1 &
+          worker=$!
+          trap 'kill "$worker" 2>/dev/null || true; cat /tmp/tfl-worker.log' EXIT
+          for i in {1..60}; do
+            if curl --silent --fail --max-time 3 http://127.0.0.1:8787/robots.txt > /dev/null; then break; fi
+            sleep 2
+          done
+          npm run cf:smoke
