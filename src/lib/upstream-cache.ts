@@ -18,12 +18,16 @@ export async function upstreamFetch(
     if (hit) return hit;
   } catch { /* Cache failures must not break the upstream request. */ }
   const response = await fetcher(url, requestInit);
-  if (response.ok && !response.headers.has("set-cookie")) {
+  const declaredSize = Number(response.headers.get("content-length"));
+  // Bound cache writes; unknown-size responses still flow to the original parser.
+  if (response.ok && declaredSize > 0 && declaredSize <= 2 * 1024 * 1024 && !response.headers.has("set-cookie")) {
     try {
       const copy = response.clone();
       const headers = new Headers(copy.headers);
       headers.set("Cache-Control", "public, max-age=" + ttl);
       headers.delete("Vary");
+      headers.delete("Content-Encoding");
+      headers.delete("Content-Length");
       await workerCache.put(key, new Response(copy.body, {
         status: copy.status, statusText: copy.statusText, headers,
       }));

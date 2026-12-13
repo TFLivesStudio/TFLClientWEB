@@ -20,10 +20,16 @@ Existing Next.js 16.4.6 app; OpenNext 1.21.0 and Wrangler 4.173.1, pinned. No DN
     npm run cf:prepare
     npm run cf:check
     npm run cf:preview
+    # In another terminal, with the Worker running on port 8787:
+    npm run cf:smoke
 
 Check ES/EN routes, deep links, release filters/pagination, download links, signed Selection catalog/manifests, security headers, images, robots, sitemap, and optional VirusTotal. Use the existing browser tests against Next.js and compare the Worker preview separately. Review workerd errors, particularly experimental Node proxy compatibility, Ed25519, bundle size, and 10 ms Free CPU budget. Test cache after repeat requests and after expiry; Cache API is regional and may evict earlier. GitHub and VirusTotal availability/quotas remain separate from Cloudflare. Existing local WebP/PNG images are served without runtime resizing in Cloudflare builds.
 
-AJV standalone validators are generated from the original schemas before dev/build/test/typecheck; signatures and trust anchor remain unchanged. Cloudflare's regional Cache API is used for successful upstream data (900 s or 3600 s), not global durable ISR; sitemap is generated on request in Workers. No user data or private API keys are used as cache keys. Static assets bypass Worker where Cloudflare routing permits.
+AJV standalone validators are generated from the original schemas before dev/build/test/typecheck; signatures and trust anchor remain unchanged. Cloudflare's regional Cache API is used for successful upstream responses with a known bounded size (900 s or 3600 s), not global durable ISR; sitemap is generated on request in Workers. No user data or private API keys are used as cache keys. Static assets bypass Worker where Cloudflare routing permits.
+
+## Automated verification
+
+The branch-only GitHub Actions workflow (Cloudflare preview checks) runs lint, types, unit tests, the adapter build, Wrangler dry-run, and local workerd smoke tests. No Cloudflare credentials, deployment, production-domain or main-branch writes are performed. A passing local smoke test is not proof of production Free-plan CPU or upstream availability.
 
 ## Cutover (only after acceptance)
 
